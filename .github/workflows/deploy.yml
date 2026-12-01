@@ -19,6 +19,10 @@ on:
 permissions:
   contents: read
 
+image:
+  repository: ghcr.io/ed0803/repo_a
+  tag: "old-version"
+  
 jobs:
   deploy:
     runs-on: ubuntu-latest
