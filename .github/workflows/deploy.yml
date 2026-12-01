@@ -1,0 +1,54 @@
+name: Deploy Existing Image
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_ref:
+        description: "Docker image reference with digest"
+        required: true
+        type: string
+
+      target:
+        description: "Deployment environment"
+        required: true
+        type: choice
+        options:
+          - dev
+          - prod
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Validate image reference
+        env:
+          IMAGE_REF: ${{ inputs.image_ref }}
+        run: |
+          if [[ ! "$IMAGE_REF" =~ ^ghcr\.io/ed0803/repo_a@sha256:[a-f0-9]{64}$ ]]; then
+            echo "Invalid image reference"
+            exit 1
+          fi
+
+      - name: Deploy to DEV
+        if: inputs.target == 'dev'
+        env:
+          IMAGE_REF: ${{ inputs.image_ref }}
+          DEPLOY_HOOK: ${{ secrets.RENDER_DEV_DEPLOY_HOOK }}
+        run: |
+          curl -fsS --get \
+            --data-urlencode "imgURL=$IMAGE_REF" \
+            "$DEPLOY_HOOK"
+
+      - name: Deploy to PROD
+        if: inputs.target == 'prod'
+        env:
+          IMAGE_REF: ${{ inputs.image_ref }}
+          DEPLOY_HOOK: ${{ secrets.RENDER_PROD_DEPLOY_HOOK }}
+        run: |
+          curl -fsS --get \
+            --data-urlencode "imgURL=$IMAGE_REF" \
+            "$DEPLOY_HOOK"
