@@ -21,7 +21,7 @@ permissions:
 
 image:
   repository: ghcr.io/ed0803/repo_a
-  tag: "old-version"
+  tag: "5ddd21ee511d73200dea8dcb66c46b69ece4794f"
   
 jobs:
   deploy:
